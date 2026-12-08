@@ -245,7 +245,7 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label class="form-label">Mobile Number *</label>
-                                                    <input type="tel" name="phone" class="form-control" value="{{ $lead->phone }}" placeholder="+91 98765 43210" required>
+                                                    <input type="tel" name="phone" class="form-control" value="{{ $lead->phone }}" placeholder="{{ \App\Support\CountryProfile::samplePhone(0) }}" required>
                                                 </div>
                                                 <div class="form-group">
                                                     <label class="form-label">Email Address</label>
@@ -321,7 +321,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Mobile Number *</label>
-                                <input type="tel" name="phone" class="form-control" value="+91 " placeholder="+91 98765 43210" required>
+                                <input type="tel" name="phone" class="form-control" value="{{ \App\Support\CountryProfile::phoneCode() }} " placeholder="{{ \App\Support\CountryProfile::samplePhone(0) }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Email Address</label>
@@ -471,8 +471,8 @@
                                         <div style="border: 2px solid #000000; padding: 1rem; margin-bottom: 1.25rem;">
                                             <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #000000; padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
                                                 <div>
-                                                    <div style="font-weight: 800; font-size: 14.5px; text-transform: uppercase;">{{ $clinicSetting->clinic_name ?? 'thrumble.fertility Reproductive Medicine Centre' }}</div>
-                                                    <div class="mono" style="font-size: 10.5px;">ART Reg. No.: {{ $clinicSetting->art_reg_no ?? 'ART-IND-2026-0894' }}</div>
+                                                    <div style="font-weight: 800; font-size: 14.5px; text-transform: uppercase;">{{ $clinicSetting->clinic_name ?? config('branding.name') }}</div>
+                                                    <div class="mono" style="font-size: 10.5px;">ART Reg. No.: {{ $clinicSetting->art_reg_no ?? ('ART-' . \App\Support\CountryProfile::code() . '-2026-0894') }}</div>
                                                     <div class="mono text-muted" style="font-size: 10px;">Medical Director: {{ $clinicSetting->director_name ?? 'Dr. Elena Vance, MD' }}</div>
                                                 </div>
                                                 <div style="text-align: right;">
@@ -630,7 +630,7 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label class="form-label">Wife Mobile Number</label>
-                                                    <input type="tel" name="wife_phone" class="form-control" value="{{ $cpl->wife->phone }}" placeholder="+91 98765 43210">
+                                                    <input type="tel" name="wife_phone" class="form-control" value="{{ $cpl->wife->phone }}" placeholder="{{ \App\Support\CountryProfile::samplePhone(0) }}">
                                                 </div>
                                                 <div class="form-group">
                                                     <label class="form-label">Marriage Duration (Years)</label>
@@ -647,7 +647,7 @@
                                                     </div>
                                                     <div class="form-group">
                                                         <label class="form-label">Husband Mobile Number</label>
-                                                        <input type="tel" name="husband_phone" class="form-control" value="{{ $cpl->husband->phone }}" placeholder="+91 98765 43210">
+                                                        <input type="tel" name="husband_phone" class="form-control" value="{{ $cpl->husband->phone }}" placeholder="{{ \App\Support\CountryProfile::samplePhone(1) }}">
                                                     </div>
                                                 @endif
                                                 <div class="form-group">
@@ -816,8 +816,8 @@
                                 <input type="text" name="wife_blood_group" class="form-control" placeholder="e.g. B Positive">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Mobile Number (India) *</label>
-                                <input type="tel" name="wife_phone" class="form-control" value="+91 " placeholder="+91 98765 43210" required>
+                                <label class="form-label">Mobile Number *</label>
+                                <input type="tel" name="wife_phone" class="form-control" value="{{ \App\Support\CountryProfile::phoneCode() }} " placeholder="{{ \App\Support\CountryProfile::samplePhone(0) }}" required>
                             </div>
                         </div>
 
@@ -838,8 +838,8 @@
                                 <input type="text" name="husband_blood_group" class="form-control" placeholder="e.g. O Positive">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Mobile Number (India)</label>
-                                <input type="tel" name="husband_phone" class="form-control" value="+91 " placeholder="+91 98765 43210">
+                                <label class="form-label">Mobile Number</label>
+                                <input type="tel" name="husband_phone" class="form-control" value="{{ \App\Support\CountryProfile::phoneCode() }} " placeholder="{{ \App\Support\CountryProfile::samplePhone(1) }}">
                             </div>
                         </div>
 
@@ -2618,7 +2618,7 @@
 
                                                         <div class="form-group">
                                                             <label class="form-label">Vaccine Manufacturer</label>
-                                                            <input type="text" name="manufacturer" list="mfgList_{{ $v->id }}" class="form-control" placeholder="e.g. Serum Institute of India" value="{{ $v->manufacturer ?? 'Serum Institute of India' }}">
+                                                            <input type="text" name="manufacturer" list="mfgList_{{ $v->id }}" class="form-control" placeholder="e.g. Sanofi Pasteur" value="{{ $v->manufacturer ?? '' }}">
                                                             <datalist id="mfgList_{{ $v->id }}">
                                                                 <option value="Serum Institute of India">
                                                                 <option value="Bharat Biotech">
@@ -3357,40 +3357,35 @@
                         <div class="form-grid" style="padding: 0;">
                             <div class="form-group" style="grid-column: 1 / -1;">
                                 <label class="form-label">Centre Legal Name</label>
-                                <input type="text" name="clinic_name" class="form-control" value="thrumble.fertility Reproductive Medicine &amp; Advanced Conception Centre">
-                                <input type="text" name="clinic_name" class="form-control" value="{{ old('clinic_name', $clinicSetting->clinic_name ?? 'thrumble.fertility Reproductive Medicine & Advanced Conception Centre') }}" required>
+                                <input type="text" name="clinic_name" class="form-control" value="{{ old('clinic_name', $clinicSetting->clinic_name ?? config('branding.name')) }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">National ART Registry No.</label>
-                                <input type="text" name="art_reg_no" class="form-control" value="ART-IND-2026-0894">
-                                <input type="text" name="art_reg_no" class="form-control" value="{{ old('art_reg_no', $clinicSetting->art_reg_no ?? 'ART-IND-2026-0894') }}" required>
+                                <input type="text" name="art_reg_no" class="form-control" value="{{ old('art_reg_no', $clinicSetting->art_reg_no ?? ('ART-' . \App\Support\CountryProfile::code() . '-2026-0894')) }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Lead Medical Director</label>
-                                <input type="text" name="director_name" class="form-control" value="Dr. Elena Vance, MD (Reprod. Endo)">
                                 <input type="text" name="director_name" class="form-control" value="{{ old('director_name', $clinicSetting->director_name ?? 'Dr. Elena Vance, MD (Reprod. Endo)') }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Contact Phone</label>
-                                <input type="text" name="contact_phone" class="form-control" value="{{ old('contact_phone', $clinicSetting->contact_phone ?? '+91 98200 00000') }}" placeholder="+91 98200 00000">
+                                <input type="text" name="contact_phone" class="form-control" value="{{ old('contact_phone', $clinicSetting->contact_phone ?? \App\Support\CountryProfile::phone()) }}" placeholder="{{ \App\Support\CountryProfile::phone() }}">
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Contact Email</label>
-                                <input type="email" name="contact_email" class="form-control" value="{{ old('contact_email', $clinicSetting->contact_email ?? 'contact@fertility.thrumble.online') }}" placeholder="contact@fertility.thrumble.online">
+                                <input type="email" name="contact_email" class="form-control" value="{{ old('contact_email', $clinicSetting->contact_email ?? \App\Support\CountryProfile::brandEmail()) }}" placeholder="{{ \App\Support\CountryProfile::brandEmail() }}">
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Embryo Incubator Baseline</label>
-                                <input type="text" name="incubator_temp" class="form-control" value="37.0°C (6% CO2, 5% O2)">
                                 <input type="text" name="incubator_temp" class="form-control" value="{{ old('incubator_temp', $clinicSetting->incubator_temp ?? '37.0°C (6% CO2, 5% O2)') }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">LN2 Tank Alarm Level</label>
-                                <input type="text" name="ln2_alarm" class="form-control" value="Liquid Level < 15 cm">
                                 <input type="text" name="ln2_alarm" class="form-control" value="{{ old('ln2_alarm', $clinicSetting->ln2_alarm ?? 'Liquid Level < 15 cm') }}" required>
                             </div>
                             <div class="form-group" style="grid-column: 1 / -1;">
                                 <label class="form-label">Facility Address</label>
-                                <input type="text" name="clinic_address" class="form-control" value="{{ old('clinic_address', $clinicSetting->clinic_address ?? 'Suite 401, Healthcare Boulevard, Metro City, India') }}">
+                                <input type="text" name="clinic_address" class="form-control" value="{{ old('clinic_address', $clinicSetting->clinic_address ?? \App\Support\CountryProfile::fullAddress()) }}">
                             </div>
                         </div>
                         <div style="margin-top: 1rem;">
@@ -3418,7 +3413,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Email Address (Login Username) *</label>
-                                <input type="email" name="email" class="form-control" placeholder="e.g. staff@fertility.thrumble.online" required>
+                                <input type="email" name="email" class="form-control" placeholder="e.g. {{ \App\Support\CountryProfile::demoEmail('staff') }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Assigned Clinical Role *</label>

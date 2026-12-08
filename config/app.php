@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'thrumble.fertility'),
+    'name' => env('APP_NAME', 'Fertility Clinic Suite'),
 
     /*
     |--------------------------------------------------------------------------

@@ -171,7 +171,7 @@ class IvfController extends Controller
             'gender' => 'Female',
             'phone' => $validated['wife_phone'],
             'blood_group' => $validated['wife_blood_group'] ?? 'Unknown',
-            'kyc_id_type' => 'Aadhaar / National ID',
+            'kyc_id_type' => 'Government / National ID',
         ]);
 
         $husbandPatient = null;
@@ -190,7 +190,7 @@ class IvfController extends Controller
                 'gender' => 'Male',
                 'phone' => $validated['husband_phone'] ?? $validated['wife_phone'],
                 'blood_group' => $validated['husband_blood_group'] ?? 'Unknown',
-                'kyc_id_type' => 'Aadhaar / National ID',
+                'kyc_id_type' => 'Government / National ID',
             ]);
         }
 

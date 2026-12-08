@@ -3,9 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="Attrix Technologies">
-    <meta name="publisher" content="Infusionn Pvt. Ltd.">
-    <title>Sign In — thrumble.fertility Reproductive Medicine Clinical OS</title>
+    @if(config('branding.footer.show_credits') && config('branding.footer.credit_text'))
+    <meta name="author" content="{{ config('branding.footer.credit_text') }}">
+    @endif
+    @if(config('branding.footer.show_credits') && config('branding.footer.secondary_credit_text'))
+    <meta name="publisher" content="{{ config('branding.footer.secondary_credit_text') }}">
+    @endif
+    <title>Sign In — {{ config('branding.name') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -184,8 +188,8 @@
     <div class="auth-container">
         <div class="auth-brand">
             <span class="brand-badge">CLINICAL OS</span>
-            <div class="brand-title">thrumble.fertility</div>
-            <div class="brand-sub">Reproductive Medicine &amp; Assisted Conception</div>
+            <div class="brand-title">@if(config('branding.prefix') || config('branding.suffix')){{ config('branding.prefix') }}{{ config('branding.suffix') }}@else{{ config('branding.name') }}@endif</div>
+            <div class="brand-sub">{{ config('branding.tagline') }}</div>
         </div>
 
         @if(session('success'))
@@ -209,7 +213,7 @@
             @csrf
             <div class="form-group">
                 <label class="form-label" for="email">Staff Email / Username</label>
-                <input type="email" id="email" name="email" class="form-control" value="{{ old('email', 'elena@fertility.thrumble.online') }}" required autofocus autocomplete="username">
+                <input type="email" id="email" name="email" class="form-control" value="{{ old('email', \App\Support\CountryProfile::demoEmail('elena')) }}" required autofocus autocomplete="username">
             </div>
 
             <div class="form-group">
@@ -222,27 +226,54 @@
                 <label for="remember" style="font-size: 12px; cursor: pointer; user-select: none;">Keep me signed in on this workstation</label>
             </div>
 
-            <button type="submit" class="btn-submit">Sign In to thrumble.fertility &rarr;</button>
+            <button type="submit" class="btn-submit">Sign In to {{ config('branding.name') }} &rarr;</button>
         </form>
 
         <div class="quick-accounts">
             <div class="quick-accounts-title">Quick Demo Login Shortcuts:</div>
-            <button type="button" class="quick-btn" onclick="fillLogin('elena@fertility.thrumble.online', 'password')">
+            <button type="button" class="quick-btn" onclick="fillLogin('{{ \App\Support\CountryProfile::demoEmail('elena') }}', 'password')">
                 <strong>Dr. Elena Vance, MD</strong> Super Admin / Medical Director
             </button>
-            <button type="button" class="quick-btn" onclick="fillLogin('sarah@fertility.thrumble.online', 'password')">
+            <button type="button" class="quick-btn" onclick="fillLogin('{{ \App\Support\CountryProfile::demoEmail('sarah') }}', 'password')">
                 <strong>Dr. Sarah Chen, PhD</strong> Chief Embryologist
             </button>
-            <button type="button" class="quick-btn" onclick="fillLogin('rachel@fertility.thrumble.online', 'password')">
+            <button type="button" class="quick-btn" onclick="fillLogin('{{ \App\Support\CountryProfile::demoEmail('rachel') }}', 'password')">
                 <strong>Dr. Rachel Morgan</strong> Consultant Obstetrician
             </button>
-            <button type="button" class="quick-btn" onclick="fillLogin('claire@fertility.thrumble.online', 'password')">
+            <button type="button" class="quick-btn" onclick="fillLogin('{{ \App\Support\CountryProfile::demoEmail('claire') }}', 'password')">
                 <strong>Claire Dupont, RN</strong> Senior Clinical Nurse
             </button>
         </div>
+        @php
+            $footerCopyright = config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name'));
+            $showCredits = config('branding.footer.show_credits');
+            $creditText = config('branding.footer.credit_text');
+            $creditUrl = config('branding.footer.credit_url');
+            $secondaryCreditText = config('branding.footer.secondary_credit_text');
+            $secondaryCreditUrl = config('branding.footer.secondary_credit_url');
+        @endphp
         <div style="margin-top: 24px; text-align: center; font-size: 11.5px; color: #6b7280; line-height: 1.6;">
-            &copy; {{ date('Y') }} thrumble.fertility<br>
-            Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener" style="color: inherit;"><strong>Attrix Technologies</strong></a> &middot; Marketed by <a href="https://www.infusionn.in" target="_blank" rel="noopener" style="color: inherit;"><strong>Infusionn Pvt. Ltd.</strong></a>
+            {{ $footerCopyright }}
+            @if($showCredits && ($creditText || $secondaryCreditText))
+                <br>
+                @if($creditText)
+                    @if($creditUrl)
+                        <a href="{{ $creditUrl }}" target="_blank" rel="noopener" style="color: inherit;"><strong>{{ $creditText }}</strong></a>
+                    @else
+                        <strong>{{ $creditText }}</strong>
+                    @endif
+                @endif
+                @if($creditText && $secondaryCreditText)
+                    &middot;
+                @endif
+                @if($secondaryCreditText)
+                    @if($secondaryCreditUrl)
+                        <a href="{{ $secondaryCreditUrl }}" target="_blank" rel="noopener" style="color: inherit;"><strong>{{ $secondaryCreditText }}</strong></a>
+                    @else
+                        <strong>{{ $secondaryCreditText }}</strong>
+                    @endif
+                @endif
+            @endif
         </div>
     </div>
 

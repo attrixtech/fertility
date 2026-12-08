@@ -3,9 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="Attrix Technologies">
-    <meta name="publisher" content="Infusionn Pvt. Ltd.">
-    <title>thrumble.fertility — Reproductive Medicine & Assisted Conception System</title>
+    @if(config('branding.footer.show_credits') && config('branding.footer.credit_text'))
+    <meta name="author" content="{{ config('branding.footer.credit_text') }}">
+    @endif
+    @if(config('branding.footer.show_credits') && config('branding.footer.secondary_credit_text'))
+    <meta name="publisher" content="{{ config('branding.footer.secondary_credit_text') }}">
+    @endif
+    <title>{{ config('branding.name') }} — {{ config('branding.tagline') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -607,9 +611,13 @@
     <!-- LEFT SIDEBAR WITH ICONS & BADGE COUNTS -->
     <aside class="sidebar">
         <div class="sidebar-header">
-            <div class="brand-logo">T</div>
+            @if(config('branding.logo'))
+                <img src="{{ asset(config('branding.logo')) }}" alt="{{ config('branding.name') }}" style="height: 32px; width: auto; max-width: 140px; object-fit: contain;">
+            @else
+                <div class="brand-logo">{{ strtoupper(substr(config('branding.name', 'F'), 0, 1)) }}</div>
+            @endif
             <div>
-                <div class="brand-title">thrumble.fertility</div>
+                <div class="brand-title">@if(config('branding.prefix') || config('branding.suffix')){{ config('branding.prefix') }}{{ config('branding.suffix') }}@else{{ config('branding.name') }}@endif</div>
                 <div class="brand-badge">CLINICAL OS</div>
             </div>
         </div>
@@ -830,14 +838,41 @@
             @endif
         </nav>
 
+        @php
+            $footerCopyright = config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name'));
+            $showCredits = config('branding.footer.show_credits');
+            $creditText = config('branding.footer.credit_text');
+            $creditUrl = config('branding.footer.credit_url');
+            $secondaryCreditText = config('branding.footer.secondary_credit_text');
+            $secondaryCreditUrl = config('branding.footer.secondary_credit_url');
+        @endphp
         <div class="sidebar-footer">
             <div class="status-pill">
                 <span class="status-dot"></span>
-                <span>thrumble.fertility</span>
+                <span>{{ config('branding.name') }}</span>
             </div>
             <div style="margin-top: 10px; font-size: 10.5px; line-height: 1.5; color: #6b7280; text-align: center;">
-                Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener" style="color: inherit;"><strong>Attrix Technologies</strong></a><br>
-                Marketed by <a href="https://www.infusionn.in" target="_blank" rel="noopener" style="color: inherit;"><strong>Infusionn Pvt. Ltd.</strong></a>
+                <div>{{ $footerCopyright }}</div>
+                @if($showCredits && ($creditText || $secondaryCreditText))
+                    @if($creditText)
+                        <div>
+                            @if($creditUrl)
+                                <a href="{{ $creditUrl }}" target="_blank" rel="noopener" style="color: inherit;"><strong>{{ $creditText }}</strong></a>
+                            @else
+                                <strong>{{ $creditText }}</strong>
+                            @endif
+                        </div>
+                    @endif
+                    @if($secondaryCreditText)
+                        <div>
+                            @if($secondaryCreditUrl)
+                                <a href="{{ $secondaryCreditUrl }}" target="_blank" rel="noopener" style="color: inherit;"><strong>{{ $secondaryCreditText }}</strong></a>
+                            @else
+                                <strong>{{ $secondaryCreditText }}</strong>
+                            @endif
+                        </div>
+                    @endif
+                @endif
             </div>
         </div>
     </aside>

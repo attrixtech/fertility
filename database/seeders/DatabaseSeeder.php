@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AntenatalRecord;
 use App\Models\BabyRecord;
+use App\Models\ClinicSetting;
 use App\Models\Couple;
 use App\Models\CryobankStorage;
 use App\Models\CycleOutcome;
@@ -17,6 +18,7 @@ use App\Models\OpuAndLabRecord;
 use App\Models\Patient;
 use App\Models\User;
 use App\Models\VaccinationSchedule;
+use App\Support\CountryProfile;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -25,6 +27,37 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $seedCountry = CountryProfile::seedCode();
+
+        $splitName = static function (string $fullName): array {
+            $parts = explode(' ', trim($fullName), 2);
+
+            return [$parts[0] ?? 'Patient', $parts[1] ?? ''];
+        };
+
+        $toEmail = static function (string $fullName): string {
+            $slug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '.', trim($fullName)));
+
+            return trim($slug, '.') . '@example.com';
+        };
+
+        // =========================================================================
+        // CLINIC MASTER SETTINGS
+        // =========================================================================
+        ClinicSetting::updateOrCreate(
+            ['id' => 1],
+            [
+                'clinic_name' => config('branding.name', 'Fertility Clinic Suite'),
+                'art_reg_no' => 'ART-' . $seedCountry . '-2026-0894',
+                'director_name' => 'Dr. Elena Vance, MD (Reprod. Endo)',
+                'incubator_temp' => '37.0°C (6% CO2, 5% O2)',
+                'ln2_alarm' => 'Liquid Level < 15 cm',
+                'contact_phone' => CountryProfile::phone($seedCountry),
+                'contact_email' => CountryProfile::brandEmail(),
+                'clinic_address' => CountryProfile::fullAddress($seedCountry),
+            ]
+        );
+
         // =========================================================================
         // DEMO LOGIN USERS
         // =========================================================================
@@ -32,22 +65,22 @@ class DatabaseSeeder extends Seeder
         $demoUsers = [
             [
                 'name' => 'Dr. Elena Vance, MD',
-                'email' => 'elena@fertility.thrumble.online',
+                'email' => CountryProfile::demoEmail('elena'),
                 'role' => 'Super Admin / Medical Director',
             ],
             [
                 'name' => 'Dr. Sarah Chen, PhD',
-                'email' => 'sarah@fertility.thrumble.online',
+                'email' => CountryProfile::demoEmail('sarah'),
                 'role' => 'Chief Embryologist',
             ],
             [
                 'name' => 'Dr. Rachel Morgan',
-                'email' => 'rachel@fertility.thrumble.online',
+                'email' => CountryProfile::demoEmail('rachel'),
                 'role' => 'Consultant Obstetrician',
             ],
             [
                 'name' => 'Claire Dupont, RN',
-                'email' => 'claire@fertility.thrumble.online',
+                'email' => CountryProfile::demoEmail('claire'),
                 'role' => 'Senior Clinical Nurse',
             ],
         ];
@@ -64,15 +97,35 @@ class DatabaseSeeder extends Seeder
                 ]
             );
         }
+
+        // Country-localized sample patients / couples
+        $wife1Name = CountryProfile::samplePerson(1, $seedCountry);
+        $husb1Name = CountryProfile::samplePerson(0, $seedCountry);
+        [$wife1First, $wife1Last] = $splitName($wife1Name);
+        [$husb1First, $husb1Last] = $splitName($husb1Name);
+
+        $wife2Name = CountryProfile::samplePerson(3, $seedCountry);
+        $husb2Name = CountryProfile::samplePerson(2, $seedCountry);
+        [$wife2First, $wife2Last] = $splitName($wife2Name);
+        [$husb2First, $husb2Last] = $splitName($husb2Name);
+
+        $wife3Name = CountryProfile::samplePerson(5, $seedCountry);
+        $husb3Name = CountryProfile::samplePerson(4, $seedCountry);
+        [$wife3First, $wife3Last] = $splitName($wife3Name);
+        [$husb3First, $husb3Last] = $splitName($husb3Name);
+
+        $wife4Name = CountryProfile::samplePerson(7, $seedCountry);
+        $husb4Name = CountryProfile::samplePerson(6, $seedCountry);
+
         // =========================================================================
         // 1. LEADS / INQUIRIES
         // =========================================================================
         Lead::create([
             'lead_code' => 'LED-2026-001',
-            'wife_name' => 'Sophia Thorne',
-            'husband_name' => 'Liam Thorne',
-            'phone' => '+91 98201 23456',
-            'email' => 'sophia.thorne@example.com',
+            'wife_name' => $wife1Name,
+            'husband_name' => $husb1Name,
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
+            'email' => $toEmail($wife1Name),
             'infertility_years' => 4,
             'infertility_type' => 'Primary',
             'source' => 'Website Inquiry',
@@ -82,10 +135,10 @@ class DatabaseSeeder extends Seeder
 
         Lead::create([
             'lead_code' => 'LED-2026-002',
-            'wife_name' => 'Maya Patel',
-            'husband_name' => 'Arjun Patel',
-            'phone' => '+91 98202 34567',
-            'email' => 'maya.patel@example.com',
+            'wife_name' => $wife2Name,
+            'husband_name' => $husb2Name,
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'email' => $toEmail($wife2Name),
             'infertility_years' => 3,
             'infertility_type' => 'Secondary',
             'source' => 'Doctor Referral',
@@ -95,10 +148,10 @@ class DatabaseSeeder extends Seeder
 
         Lead::create([
             'lead_code' => 'LED-2026-003',
-            'wife_name' => 'Clara Bennett',
-            'husband_name' => 'Thomas Bennett',
-            'phone' => '+91 98203 45678',
-            'email' => 'clara.bennett@example.com',
+            'wife_name' => $wife3Name,
+            'husband_name' => $husb3Name,
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
+            'email' => $toEmail($wife3Name),
             'infertility_years' => 2,
             'infertility_type' => 'Primary',
             'source' => 'Walk-in',
@@ -108,10 +161,10 @@ class DatabaseSeeder extends Seeder
 
         Lead::create([
             'lead_code' => 'LED-2026-004',
-            'wife_name' => 'Elena Rostova',
-            'husband_name' => 'Dmitri Rostov',
-            'phone' => '+91 98204 56789',
-            'email' => 'elena.rostova@example.com',
+            'wife_name' => $wife4Name,
+            'husband_name' => $husb4Name,
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
+            'email' => $toEmail($wife4Name),
             'infertility_years' => 5,
             'infertility_type' => 'Primary',
             'source' => 'Helpline',
@@ -124,12 +177,12 @@ class DatabaseSeeder extends Seeder
         // =========================================================================
         $pWife1 = Patient::create([
             'mrn' => 'MRN-F-1001',
-            'first_name' => 'Sophia',
-            'last_name' => 'Thorne',
+            'first_name' => $wife1First,
+            'last_name' => $wife1Last,
             'gender' => 'Female',
             'dob' => '1993-04-12',
-            'phone' => '+91 98201 23456',
-            'email' => 'sophia.thorne@example.com',
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
+            'email' => $toEmail($wife1Name),
             'blood_group' => 'A Positive',
             'kyc_id_type' => 'Passport',
             'kyc_id_number' => 'P89234101',
@@ -137,12 +190,12 @@ class DatabaseSeeder extends Seeder
 
         $pHusb1 = Patient::create([
             'mrn' => 'MRN-M-1002',
-            'first_name' => 'Liam',
-            'last_name' => 'Thorne',
+            'first_name' => $husb1First,
+            'last_name' => $husb1Last,
             'gender' => 'Male',
             'dob' => '1990-08-25',
-            'phone' => '+91 98205 67890',
-            'email' => 'liam.thorne@example.com',
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
+            'email' => $toEmail($husb1Name),
             'blood_group' => 'O Positive',
             'kyc_id_type' => 'Passport',
             'kyc_id_number' => 'P89234102',
@@ -453,12 +506,12 @@ class DatabaseSeeder extends Seeder
         // =========================================================================
         $pWife2 = Patient::create([
             'mrn' => 'MRN-F-1003',
-            'first_name' => 'Maya',
-            'last_name' => 'Patel',
+            'first_name' => $wife2First,
+            'last_name' => $wife2Last,
             'gender' => 'Female',
             'dob' => '1989-11-04',
-            'phone' => '+91 98202 34567',
-            'email' => 'maya.patel@example.com',
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'email' => $toEmail($wife2Name),
             'blood_group' => 'B Positive',
             'kyc_id_type' => 'Driver License',
             'kyc_id_number' => 'DL-9082341',
@@ -466,12 +519,12 @@ class DatabaseSeeder extends Seeder
 
         $pHusb2 = Patient::create([
             'mrn' => 'MRN-M-1004',
-            'first_name' => 'Arjun',
-            'last_name' => 'Patel',
+            'first_name' => $husb2First,
+            'last_name' => $husb2Last,
             'gender' => 'Male',
             'dob' => '1987-03-15',
-            'phone' => '+91 98206 78901',
-            'email' => 'arjun.patel@example.com',
+            'phone' => CountryProfile::samplePhone(5, $seedCountry),
+            'email' => $toEmail($husb2Name),
             'blood_group' => 'O Positive',
             'kyc_id_type' => 'Driver License',
             'kyc_id_number' => 'DL-9082342',
@@ -614,12 +667,12 @@ class DatabaseSeeder extends Seeder
         // =========================================================================
         $pWife3 = Patient::create([
             'mrn' => 'MRN-F-1005',
-            'first_name' => 'Clara',
-            'last_name' => 'Bennett',
+            'first_name' => $wife3First,
+            'last_name' => $wife3Last,
             'gender' => 'Female',
             'dob' => '1995-07-19',
-            'phone' => '+91 98203 45678',
-            'email' => 'clara.bennett@example.com',
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
+            'email' => $toEmail($wife3Name),
             'blood_group' => 'O Negative',
             'kyc_id_type' => 'Passport',
             'kyc_id_number' => 'P1098234',
@@ -627,12 +680,12 @@ class DatabaseSeeder extends Seeder
 
         $pHusb3 = Patient::create([
             'mrn' => 'MRN-M-1006',
-            'first_name' => 'Thomas',
-            'last_name' => 'Bennett',
+            'first_name' => $husb3First,
+            'last_name' => $husb3Last,
             'gender' => 'Male',
             'dob' => '1993-01-30',
-            'phone' => '+91 98207 89012',
-            'email' => 'thomas.bennett@example.com',
+            'phone' => CountryProfile::samplePhone(6, $seedCountry),
+            'email' => $toEmail($husb3Name),
             'blood_group' => 'A Positive',
             'kyc_id_type' => 'Passport',
             'kyc_id_number' => 'P1098235',

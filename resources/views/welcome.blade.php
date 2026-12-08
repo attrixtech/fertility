@@ -219,6 +219,34 @@
         @if (Route::has('login'))
             <div class="h-14.5 hidden lg:block"></div>
         @endif
-        <footer style="text-align:center;font-size:12px;color:#706f6c;padding:16px;">&copy; {{ date('Y') }} thrumble.fertility &middot; Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener" style="color: inherit;"><strong>Attrix Technologies</strong></a> &middot; Marketed by <a href="https://www.infusionn.in" target="_blank" rel="noopener" style="color: inherit;"><strong>Infusionn Pvt. Ltd.</strong></a></footer>
+        @php
+            $footerCopyright = config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name'));
+            $showCredits = config('branding.footer.show_credits');
+            $creditText = config('branding.footer.credit_text');
+            $creditUrl = config('branding.footer.credit_url');
+            $secondaryCreditText = config('branding.footer.secondary_credit_text');
+            $secondaryCreditUrl = config('branding.footer.secondary_credit_url');
+        @endphp
+        <footer style="text-align:center;font-size:12px;color:#706f6c;padding:16px;">
+            {{ $footerCopyright }}
+            @if($showCredits && ($creditText || $secondaryCreditText))
+                @if($creditText)
+                    &middot;
+                    @if($creditUrl)
+                        <a href="{{ $creditUrl }}" target="_blank" rel="noopener" style="color: inherit;"><strong>{{ $creditText }}</strong></a>
+                    @else
+                        <strong>{{ $creditText }}</strong>
+                    @endif
+                @endif
+                @if($secondaryCreditText)
+                    &middot;
+                    @if($secondaryCreditUrl)
+                        <a href="{{ $secondaryCreditUrl }}" target="_blank" rel="noopener" style="color: inherit;"><strong>{{ $secondaryCreditText }}</strong></a>
+                    @else
+                        <strong>{{ $secondaryCreditText }}</strong>
+                    @endif
+                @endif
+            @endif
+        </footer>
     </body>
 </html>
